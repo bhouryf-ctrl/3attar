@@ -22,7 +22,7 @@ a{color:inherit}
 /* ---------- Hero ---------- */
 .hero{background:var(--band);color:#fff;padding:28px 0 36px;position:relative;overflow:hidden}
 .hero:before{content:"";position:absolute;inset:auto -10% -40% -10%;height:70%;background:radial-gradient(ellipse at center,rgba(245,158,11,.22),transparent 65%);pointer-events:none}
-.top{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-bottom:22px}
 .logo{font:800 26px Rubik;letter-spacing:-.5px}
 .logo b{font:700 24px 'Reem Kufi';color:var(--amber);margin-inline-start:8px}
 .top span{opacity:.8;font-size:14px}
@@ -53,7 +53,7 @@ a{color:inherit}
 .ph .lab small{display:block;font-weight:400;opacity:.75;font-size:13px}
 .dev{position:relative;aspect-ratio:9/18.5;background:#0b0f0f;border-radius:38px;padding:10px;box-shadow:0 24px 50px rgba(0,0,0,.35);transition:transform .5s,box-shadow .5s}
 .dev.act{transform:translateY(-8px);box-shadow:0 30px 60px rgba(0,0,0,.45),0 0 0 3px var(--amber)}
-.scr{position:relative;height:100%;border-radius:30px;overflow:hidden;background:#f7f5f0;color:#1f2933;font-size:12.5px;display:flex;flex-direction:column}
+.scr{position:absolute;left:10px;top:10px;width:280px;height:556px;transform-origin:0 0;transform:scale(var(--k,1));border-radius:30px;overflow:hidden;background:#f7f5f0;color:#1f2933;font-size:12.5px;display:flex;flex-direction:column}
 .sb{display:flex;justify-content:space-between;padding:9px 18px 4px;font-size:11px;font-weight:600}
 .hd{padding:6px 14px 8px;font-weight:700;font-size:15px;border-bottom:1px solid #e5e1d8;display:flex;align-items:center;gap:6px}
 .hd .bk{color:var(--teal);font-size:18px}
@@ -151,7 +151,7 @@ section h2{font-size:clamp(30px,4vw,44px);font-weight:800;letter-spacing:-.5px;m
 footer{padding:18px 0;color:var(--muted);font-size:13px;text-align:center}
 
 @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr);grid-template-areas:'txt' 'ph' 'st';gap:18px}.hero p.lead{font-size:16px;margin:10px 0 0}.ph .lab small{display:none}.two,.flow{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.phones{gap:10px}.dev{border-radius:28px;padding:6px}.scr{border-radius:23px;font-size:11px}.cmp .r{grid-template-columns:minmax(0,1fr)}.dots{margin-inline-start:0;width:100%}}
+@media(max-width:600px){.ph:not(.on){display:none}.ph{flex:0 1 235px}.ph .lab small{display:block}.dev{border-radius:34px;padding:8px}.scr{border-radius:28px}.top span{font-size:13px}.cmp .r{grid-template-columns:minmax(0,1fr)}.dots{margin-inline-start:0;width:100%}}
 </style>
 </head>
 <body>
@@ -307,6 +307,18 @@ const $ = (id) => document.getElementById(id);
 let i = 0, playing = !matchMedia('(prefers-reduced-motion: reduce)').matches, timer;
 $('dots').innerHTML = S.map((_, k) => `<i data-k="${k}" title="Étape ${k + 1}"></i>`).join('');
 
+// Les écrans sont dessinés à taille fixe (280 px) puis mis à l'échelle du téléphone.
+function fit() {
+  document.querySelectorAll('.dev').forEach((d) => {
+    if (!d.clientWidth) return;
+    const p = parseFloat(getComputedStyle(d).paddingLeft), s = d.firstElementChild, k = (d.clientWidth - 2 * p) / 280;
+    s.style.left = s.style.top = p + 'px';
+    s.style.setProperty('--k', k);
+    s.style.height = (d.clientHeight - 2 * p) / k + 'px';
+  });
+}
+new ResizeObserver(fit).observe(document.querySelector('.phones'));
+
 function show(k) {
   i = (k + S.length) % S.length;
   const s = S[i];
@@ -314,6 +326,9 @@ function show(k) {
   $('pc').innerHTML = s.c; $('pm').innerHTML = s.m;
   $('dc').classList.toggle('act', s.who === 'c' || s.who === 'all');
   $('dm').classList.toggle('act', s.who === 'm' || s.who === 'all');
+  $('dc').parentNode.classList.toggle('on', s.who !== 'm');
+  $('dm').parentNode.classList.toggle('on', s.who === 'm');
+  fit();
   $('who').textContent = `Étape ${i + 1} sur ${S.length} · ${s.who === 'c' ? 'côté client' : s.who === 'm' ? 'côté commerçant' : 'les deux'}`;
   [...$('dots').children].forEach((d, n) => d.classList.toggle('on', n === i));
   clearTimeout(timer);
