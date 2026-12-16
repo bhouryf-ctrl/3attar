@@ -20,8 +20,9 @@ Une seule base de code pour l'appli Android (et iOS plus tard) et le site web :
    « Confirm email » (sinon chaque inscription doit être confirmée par e-mail).
 4. **Project Settings → API** : noter la *Project URL* et la clé *anon public*.
 
-### 2. Secrets GitHub (pour l'APK et le site)
-Dans le dépôt : **Settings → Secrets and variables → Actions → New repository secret** :
+### 2. Secrets GitHub (facultatif)
+Le projet Supabase « 3attar » (https://ylayadusyhmrlmoflqae.supabase.co) est déjà inscrit par défaut dans
+`src/lib/supabase.ts`. Pour pointer vers un autre projet, dans le dépôt : **Settings → Secrets and variables → Actions → New repository secret** :
 - `EXPO_PUBLIC_SUPABASE_URL` : la Project URL
 - `EXPO_PUBLIC_SUPABASE_ANON_KEY` : la clé anon public
 
