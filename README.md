@@ -1,0 +1,69 @@
+# 3attar
+
+Réseau de quartier entre les commerçants et leurs clients (pensé pour la Tunisie).
+
+- **Annonces** : le commerçant prévient tous ses abonnés d'un geste (« 🥖 Le pain est arrivé ! »).
+- **Questions et commandes** : le client écrit au commerçant (« Avez-vous du lait ? ») ; le commerçant
+  répond, avec des réponses rapides (« Oui, disponible », « J'ai un équivalent »…).
+- **QR code** : chaque boutique a son QR code à afficher en magasin ; le scanner abonne directement le client.
+- **Comptes** client ou commerçant, recherche des commerces par nom, ville et catégorie.
+
+Une seule base de code pour l'appli Android (et iOS plus tard) et le site web :
+**Expo / React Native**, avec **Supabase** pour les comptes, les données, le temps réel et les notifications.
+
+## Mise en route
+
+### 1. Supabase (gratuit)
+1. Créer un projet sur supabase.com (offre gratuite).
+2. **SQL Editor → New query** : coller tout le contenu de [`supabase/schema.sql`](supabase/schema.sql), puis **Run**.
+3. Pour les premiers essais : **Authentication → Sign In / Providers → Email**, désactiver
+   « Confirm email » (sinon chaque inscription doit être confirmée par e-mail).
+4. **Project Settings → API** : noter la *Project URL* et la clé *anon public*.
+
+### 2. Secrets GitHub (pour l'APK et le site)
+Dans le dépôt : **Settings → Secrets and variables → Actions → New repository secret** :
+- `EXPO_PUBLIC_SUPABASE_URL` : la Project URL
+- `EXPO_PUBLIC_SUPABASE_ANON_KEY` : la clé anon public
+
+Facultatif, pour signer avec votre propre clé : `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`,
+`ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. Sans eux, l'APK est signé avec une clé fixe : chaque
+mise à jour s'installe quand même par-dessus la précédente. (Changer de clé plus tard oblige à désinstaller une fois.)
+
+### 3. L'APK
+À chaque push, GitHub Actions construit l'APK et le publie ici :
+**https://github.com/bhouryf-ctrl/3attar/releases/download/apk/3attar.apk**
+
+Sur le téléphone : ouvrir le lien, télécharger, autoriser « Installer des applis inconnues » pour le navigateur, installer.
+
+### 4. Le site web
+Le même code produit le site (`npm run build:web` → dossier `dist/`, aussi disponible comme artefact
+« site-web » de chaque build GitHub Actions). Il reste à choisir un hébergement gratuit (Render, Netlify,
+Cloudflare Pages…). Une fois en ligne, définir la variable `EXPO_PUBLIC_WEB_URL` (onglet **Variables**) :
+les QR codes pointeront alors vers le site, qui s'ouvre sur n'importe quel téléphone, même sans l'appli.
+
+## Développement local
+```bash
+cp .env.example .env   # puis remplir les valeurs
+npm install
+npm run web            # site dans le navigateur
+npm run typecheck
+```
+
+## Notifications
+- **Appli ouverte ou en arrière-plan** : les annonces et messages arrivent en direct (Supabase Realtime).
+- **Appli fermée (push)** : la base envoie déjà les notifications (déclencheurs dans `schema.sql`) dès qu'un
+  téléphone a enregistré son jeton. Pour que le téléphone obtienne ce jeton, il reste à relier l'appli à un
+  projet Expo (EAS, gratuit) et à Firebase (gratuit) : c'est la prochaine étape.
+
+## Structure
+```
+src/app/            écrans (Expo Router)
+  (tabs)/           Accueil (fil d'annonces), Commerces, Messages, Profil
+  shop/[id].tsx     page d'un commerce (s'abonner, poser une question)
+  s/[id].tsx        lien du QR code : abonnement direct
+  chat/[id].tsx     discussion client ↔ commerçant
+  scan.tsx          scanner de QR code
+  my-shop.tsx       espace commerçant : boutique, annonces, QR code
+src/lib/            Supabase, session, notifications, liens
+supabase/schema.sql tables, sécurité (RLS), temps réel, push
+```
