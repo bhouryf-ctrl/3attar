@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "723688128514",
+    "project_id": "attar-ee308",
+    "storage_bucket": "attar-ee308.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:723688128514:android:da7bc04a7226e9878e271b",
+        "android_client_info": {
+          "package_name": "tn.attar.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBjGx1u0bwlVhzViwH8bJU5feps58dzh0k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
