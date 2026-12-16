@@ -6,6 +6,9 @@ Réseau de quartier entre les commerçants et leurs clients (pensé pour la Tuni
 - **Questions et commandes** : le client écrit au commerçant (« Avez-vous du lait ? ») ; le commerçant
   répond, avec des réponses rapides (« Oui, disponible », « J'ai un équivalent »…).
 - **QR code** : chaque boutique a son QR code à afficher en magasin ; le scanner abonne directement le client.
+- **Stock (commerçant)** : ses produits, prix et quantités, ajustables d'un geste ; alerte de stock faible.
+- **Commandes à distance (client)** : panier, retrait en boutique ou livraison, paiement à la remise.
+  Le commerçant accepte (le stock est alors retiré), refuse, puis indique « prête » ; le client est prévenu à chaque étape.
 - **Comptes** client ou commerçant, recherche des commerces par nom, ville et catégorie.
 
 Une seule base de code pour l'appli Android (et iOS plus tard) et le site web :
@@ -16,6 +19,8 @@ Une seule base de code pour l'appli Android (et iOS plus tard) et le site web :
 ### 1. Supabase (gratuit)
 1. Créer un projet sur supabase.com (offre gratuite).
 2. **SQL Editor → New query** : coller tout le contenu de [`supabase/schema.sql`](supabase/schema.sql), puis **Run**.
+   Recommencer avec [`supabase/stock-commandes.sql`](supabase/stock-commandes.sql).
+   Facultatif : [`supabase/donnees-test.sql`](supabase/donnees-test.sql) crée deux commerçants de test.
 3. Pour les premiers essais : **Authentication → Sign In / Providers → Email**, désactiver
    « Confirm email » (sinon chaque inscription doit être confirmée par e-mail).
 4. **Project Settings → API** : noter la *Project URL* et la clé *anon public*.
@@ -59,8 +64,10 @@ npm run typecheck
 ## Structure
 ```
 src/app/            écrans (Expo Router)
-  (tabs)/           Accueil (fil d'annonces), Commerces, Messages, Profil
-  shop/[id].tsx     page d'un commerce (s'abonner, poser une question)
+  (tabs)/           onglets ; client : Accueil (fil), Commerces, Commandes, Messages, Profil
+                    commerçant : Accueil (chiffres, annonces), Stock, Commandes, Messages, Profil
+  order/[id].tsx    suivi d'une commande (accepter, prête, annuler…)
+  shop/[id].tsx     page d'un commerce (produits, panier, commander, s'abonner, question)
   s/[id].tsx        lien du QR code : abonnement direct
   chat/[id].tsx     discussion client ↔ commerçant
   scan.tsx          scanner de QR code

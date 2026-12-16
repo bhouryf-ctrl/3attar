@@ -3,6 +3,7 @@ import { router, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { Platform } from 'react-native';
+import { RealtimeAlerts } from '../components/RealtimeAlerts';
 import { colors } from '../components/ui';
 import { registerPushToken } from '../lib/notifications';
 import { SessionProvider, useSession } from '../lib/session';
@@ -17,8 +18,9 @@ function PushSetup() {
   useEffect(() => {
     if (Platform.OS === 'web') return;
     const sub = Notifications.addNotificationResponseReceivedListener((r) => {
-      const data = r.notification.request.content.data as { shopId?: string; conversationId?: string };
-      if (data?.conversationId) router.push(`/chat/${data.conversationId}`);
+      const data = r.notification.request.content.data as { shopId?: string; conversationId?: string; orderId?: string };
+      if (data?.orderId) router.push(`/order/${data.orderId}`);
+      else if (data?.conversationId) router.push(`/chat/${data.conversationId}`);
       else if (data?.shopId) router.push(`/shop/${data.shopId}`);
     });
     return () => sub.remove();
@@ -30,6 +32,7 @@ export default function RootLayout() {
   return (
     <SessionProvider>
       <PushSetup />
+      <RealtimeAlerts />
       <StatusBar style="dark" />
       <Stack
         screenOptions={{
@@ -47,6 +50,7 @@ export default function RootLayout() {
         <Stack.Screen name="chat/[id]" options={{ title: 'Discussion' }} />
         <Stack.Screen name="scan" options={{ title: 'Scanner un QR code' }} />
         <Stack.Screen name="my-shop" options={{ title: 'Ma boutique' }} />
+        <Stack.Screen name="order/[id]" options={{ title: 'Commande' }} />
       </Stack>
     </SessionProvider>
   );
