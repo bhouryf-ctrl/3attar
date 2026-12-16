@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=540">
+<title>3attar – vidéo verticale</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800;900&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#0F766E;--teal-d:#0B5852;--amber:#F59E0B}
+*{box-sizing:border-box}
+html,body{margin:0;width:540px;height:960px;overflow:hidden;background:#0b3d39;font-family:Rubik,sans-serif}
+#v{position:relative;width:540px;height:960px;overflow:hidden;background:radial-gradient(ellipse at 50% 85%,rgba(245,158,11,.28),transparent 60%),linear-gradient(170deg,#0F766E,#0b3d39 75%);color:#fff}
+.brand{position:absolute;top:26px;left:0;right:0;text-align:center;font:800 22px Rubik;letter-spacing:-.3px;opacity:.95}
+.brand b{font:700 21px 'Reem Kufi';color:var(--amber);margin-left:6px}
+.cap{position:absolute;top:70px;left:30px;right:30px;text-align:center}
+.cap .tm{display:inline-block;background:var(--amber);color:#3b2300;font-weight:800;border-radius:9px;padding:3px 12px;font-size:17px;animation:pop .5s both}
+.cap h2{font:800 33px/1.08 Rubik;margin:12px 0 0;letter-spacing:-.5px;animation:up .55s .1s both}
+.cap h2 em{font-style:normal;color:var(--amber)}
+.who{position:absolute;bottom:30px;left:0;right:0;text-align:center;font-weight:600;font-size:16px;opacity:.9;animation:up .5s .3s both}
+.who span{background:rgba(255,255,255,.14);border-radius:20px;padding:6px 14px}
+.stage{position:absolute;left:0;right:0;top:232px;display:flex;justify-content:center}
+.dev{width:320px;height:640px;background:#0b0f0f;border-radius:44px;padding:11px;box-shadow:0 30px 60px rgba(0,0,0,.45),0 0 0 3px rgba(245,158,11,.9);animation:slide .7s cubic-bezier(.2,1.1,.3,1) both}
+.scr{position:relative;height:100%;border-radius:34px;overflow:hidden;background:#f7f5f0;color:#1f2933;font-size:13.5px;display:flex;flex-direction:column}
+.sb{display:flex;justify-content:space-between;padding:10px 20px 4px;font-size:12px;font-weight:600}
+.hd{padding:6px 16px 9px;font-weight:700;font-size:16px;border-bottom:1px solid #e5e1d8;display:flex;gap:6px}
+.hd .bk{color:var(--teal);font-size:19px;line-height:1}
+.bd{flex:1;padding:11px 13px;overflow:hidden;display:flex;flex-direction:column;gap:8px}
+.tabs{display:flex;justify-content:space-around;border-top:1px solid #e5e1d8;padding:7px 0 12px;font-size:11px;color:#6b7280;background:#fff;text-align:center}
+.tabs .on{color:var(--teal);font-weight:600}
+.cd{background:#fff;border:1px solid #e5e1d8;border-radius:12px;padding:9px 11px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.mt{color:#6b7280;font-size:12px}
+.ok{color:var(--teal);font-weight:600}.ko{color:#b91c1c;font-weight:600}
+.btn{background:var(--teal);color:#fff;border-radius:11px;padding:9px;text-align:center;font-weight:600}
+.btn.sec{background:#e6f2f1;color:var(--teal)}
+.hot{animation:press 1.1s ease-in-out infinite}
+.chip{display:inline-block;background:#fff;border:1px solid #e5e1d8;border-radius:15px;padding:5px 10px;margin:0 4px 5px 0;font-size:12px}
+.chip.hot{background:var(--teal);color:#fff;border-color:var(--teal)}
+.msg{max-width:84%;padding:8px 11px;border-radius:14px;font-size:13px;animation:pop .45s both}
+.msg.me{align-self:flex-end;background:var(--teal);color:#fff;border-bottom-right-radius:4px}
+.msg.them{align-self:flex-start;background:#fff;border:1px solid #e5e1d8;border-bottom-left-radius:4px}
+.msg.n{animation-delay:.5s}
+.stat{flex:1;background:#fff;border:1px solid #e5e1d8;border-radius:11px;padding:7px 9px}
+.stat b{font-size:20px;display:block}.stat.hl{background:var(--amber);border-color:var(--amber);color:#fff}.stat.hl .mt{color:#fff}
+.badge{font-size:11px;font-weight:600;border-radius:8px;padding:2px 8px}
+.b-new{background:#fef3c7;color:#92400e}.b-acc{background:#dbeafe;color:#1e40af}.b-ready{background:#d1fae5;color:#065f46}
+.steps{display:flex;margin-top:7px}.steps span{flex:1;text-align:center;font-size:10px;color:#9ca3af}
+.steps span:before{content:"";display:block;width:10px;height:10px;border-radius:5px;background:#e5e1d8;margin:0 auto 3px}
+.steps span.on{color:var(--teal)}.steps span.on:before{background:var(--teal)}
+.qty{font-weight:700;font-size:15px;display:inline-block}.qty.down{animation:flash 1.4s .5s both}
+.lock{position:absolute;inset:0;background:linear-gradient(160deg,#134e4a,#0b2f2c 60%,#1c1917);color:#fff;display:flex;flex-direction:column;align-items:center;padding-top:50px}
+.lock .clk{font-size:60px;font-weight:300}.lock .dt{opacity:.8;font-size:13px;margin-bottom:20px}
+.nt{position:absolute;left:9px;right:9px;top:32px;background:rgba(255,255,255,.97);color:#1f2933;border-radius:17px;padding:10px 12px;box-shadow:0 12px 28px rgba(0,0,0,.28);display:flex;gap:10px;animation:drop .7s .6s cubic-bezier(.2,1.3,.4,1) both;z-index:5}
+.lock .nt{position:relative;top:0;left:0;right:0;width:calc(100% - 18px);margin-bottom:9px}
+.nt .ic{width:32px;height:32px;border-radius:9px;background:var(--teal);color:#fff;display:grid;place-items:center;font:700 13px 'Reem Kufi';flex:none}
+.nt b{display:block;font-size:13px}.nt span{font-size:12.5px;color:#374151}.nt em{font-style:normal;color:#6b7280;font-size:11px;float:right}
+.nt.n2{animation-delay:1.4s}
+.ripple{position:absolute;inset:0;pointer-events:none}
+.ripple i{position:absolute;left:50%;top:45%;width:24px;height:24px;margin:-12px;border-radius:50%;border:3px solid var(--amber);animation:ring 1.8s ease-out infinite}
+.ripple i:nth-child(2){animation-delay:.6s}.ripple i:nth-child(3){animation-delay:1.2s}
+.sent{background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:11px;padding:7px 10px;font-weight:700;font-size:12.5px;animation:pop .5s 1s both}
+
+/* hook & end */
+.big{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:40px}
+.big h1{font:900 54px/1.02 Rubik;letter-spacing:-1.5px;margin:0;animation:up .6s both}
+.big h1 em{font-style:normal;color:var(--amber)}
+.big p{font-size:22px;margin:22px 0 0;opacity:.95;animation:up .6s .9s both}
+.emoji{font-size:84px;animation:wob 1.6s ease-in-out infinite;margin-bottom:10px}
+.logo2{font:900 70px Rubik;letter-spacing:-2px;animation:pop .6s both}
+.logo2 b{display:block;font:700 56px 'Reem Kufi';color:var(--amber);margin-top:-4px}
+.tag{font:700 26px/1.2 Rubik;margin-top:18px;animation:up .6s .4s both}
+.duo{display:flex;gap:12px;margin-top:26px;animation:up .6s .8s both}
+.duo div{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.22);border-radius:16px;padding:12px 14px;font-size:16px;line-height:1.3;width:200px}
+.duo b{display:block;color:var(--amber);font-size:15px;margin-bottom:3px}
+.url{margin-top:26px;background:var(--amber);color:#3b2300;font-weight:800;font-size:20px;border-radius:14px;padding:12px 20px;animation:pop .6s 1.3s both}
+
+@keyframes drop{from{transform:translateY(-130%);opacity:0}to{transform:none;opacity:1}}
+@keyframes pop{from{transform:scale(.8);opacity:0}to{transform:none;opacity:1}}
+@keyframes up{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+@keyframes slide{from{transform:translateY(80px) scale(.94);opacity:0}to{transform:none;opacity:1}}
+@keyframes press{0%,100%{box-shadow:0 0 0 0 rgba(245,158,11,0)}50%{box-shadow:0 0 0 6px rgba(245,158,11,.6)}}
+@keyframes flash{0%{color:#1f2933}30%{color:#b45309;transform:scale(1.6)}100%{color:#b45309;transform:none}}
+@keyframes ring{from{transform:scale(1);opacity:.95}to{transform:scale(13);opacity:0}}
+@keyframes wob{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+</style>
+</head>
+<body>
+<div id="v"></div>
+<script>
+{
+const ICON = '<div class="ic">ع</div>';
+const notif = (t, b, when = 'maintenant', c = '') => `<div class="nt ${c}">${ICON}<div style="flex:1"><em>${when}</em><b>${t}</b><span>${b}</span></div></div>`;
+const sb = (h) => `<div class="sb"><span>${h}</span><span>▮▮▮ 5G 87%</span></div>`;
+const tabs = (on, m) => `<div class="tabs">${(m ? ['🏠<br>Accueil', '📦<br>Stock', '🛒<br>Commandes', '💬<br>Messages'] : ['🏠<br>Accueil', '🏪<br>Commerces', '🛒<br>Commandes', '💬<br>Messages']).map((x, i) => `<span class="${i === on ? 'on' : ''}">${x}</span>`).join('')}</div>`;
+const app = (h, title, body, tab, m, back) => `${sb(h)}<div class="hd">${back ? '<span class="bk">‹</span>' : ''}${title}</div><div class="bd">${body}</div>${tab === null ? '' : tabs(tab, m)}`;
+const prod = (n, p, ok) => `<div class="cd"><b>${n}</b><div class="mt">${p} · <span class="${ok ? 'ok' : 'ko'}">${ok ? 'Disponible' : 'Épuisé'}</span></div></div>`;
+const Q = 'Bonjour, vous avez du lait d’amande ?';
+const A1 = 'J’ai un équivalent 👍';
+const A2 = 'Pas d’amande, mais du lait de soja 1 L à 4,200 DT. Je vous en garde un ?';
+const chat = (h, title, msgs, mine, extra = '', fresh = 0) => app(h, title, `${msgs.map(([w, t], k) => `<div class="msg ${w === mine ? 'me' : 'them'} ${k >= msgs.length - fresh ? 'n' : ''}">${t}</div>`).join('')}<div style="flex:1"></div>${extra}`, null, mine === 'm', true);
+const mHome = (h, st, extra = '') => app(h, 'Ma boutique', `<div class="row" style="gap:6px">${st.map(([v, l, hl]) => `<div class="stat ${hl ? 'hl' : ''}"><b>${v}</b><span class="mt">${l}</span></div>`).join('')}</div><div class="cd"><b>📣 Prévenir mes clients</b><div class="mt" style="margin:3px 0 7px">Vos abonnés reçoivent une notification.</div>${extra}</div>`, 0, true);
+const order = (h, m, st, extra = '') => {
+  const lab = ['Envoyée', 'Acceptée', 'Prête', 'Terminée'], b = [['b-new', 'Nouvelle'], ['b-acc', 'Acceptée'], ['b-ready', 'Prête']][st];
+  return app(h, 'Commande', `<div class="cd"><div class="row"><b style="font-size:15px">${m ? 'Sami' : 'Épicerie Ben Salah'}</b><span class="badge ${b[0]}">${b[1]}</span></div><div class="steps">${lab.map((l, i) => `<span class="${i <= st ? 'on' : ''}">${l}</span>`).join('')}</div></div>
+  <div class="cd"><div class="row"><span>1 × Lait de soja 1 L</span><span>4,200 DT</span></div><div class="row"><span>1 × Pain tabouna</span><span>0,500 DT</span></div><div class="row" style="border-top:1px solid #e5e1d8;margin-top:5px;padding-top:5px"><b>Total</b><b>4,700 DT</b></div></div>
+  <div class="cd">🏪 Je passe la récupérer vers 8h<div class="mt">Paiement à la remise</div></div>${extra}`, null, m, true);
+};
+const stock = (h) => app(h, 'Mon stock', [['Lait de soja 1 L', '4,200 DT', '<span class="qty">6</span>'], ['Lait demi-écrémé 1 L', '1,350 DT', '24'], ['Pain tabouna', '0,500 DT', '25'], ['Œufs', '0,300 DT', '120']]
+  .map(([n, p, v], k) => `<div class="cd row"><div><b>${n}</b><div class="mt">${p}</div></div><span class="qty">− ${k === 0 ? '<span class="qty down" data-swap="5">6</span>' : v} +</span></div>`).join(''), 1, true);
+const lock = (h, n) => `<div class="lock">${sb(h)}<div class="clk">${h}</div><div class="dt">mercredi 16 décembre</div>${n}</div>`;
+const phone = (s) => `<div class="stage"><div class="dev"><div class="scr">${s}</div></div></div>`;
+const cap = (tm, h) => `<div class="cap"><span class="tm">${tm}</span><h2>${h}</h2></div>`;
+const who = (w) => `<div class="who"><span>${w}</span></div>`;
+const brand = '<div class="brand">3attar<b>عطّار</b></div>';
+
+// [durée en secondes, contenu]
+const SC = [
+  [3.4, `<div class="big"><div class="emoji">🥛</div><h1>Tu descends à l’épicerie…<br><em>et il n’y en a plus.</em></h1><p>Et si tu demandais avant ?</p></div>`],
+  [3.6, brand + cap('07:02', 'Sami cherche du <em>lait d’amande</em>') + phone(app('07:02', 'Épicerie Ben Salah', `<div class="cd"><b style="font-size:15px">Épicerie Ben Salah</b><div class="mt">Épicerie · Rue de Marseille, Tunis</div></div><div class="row"><div class="btn sec" style="flex:1">✓ Abonné</div><div class="btn hot" style="flex:1">💬 Poser une question</div></div><b>Produits</b>${prod('Lait demi-écrémé 1 L', '1,350 DT', 1)}${prod('Œufs', '0,300 DT / pièce', 1)}${prod('Couscous fin 1 kg', '1,900 DT', 1)}${prod('Harissa 380 g', '2,400 DT', 0)}`, null, false, true)) + who('📱 Sami, depuis son canapé')],
+  [3.4, brand + cap('07:03', 'Il pose la question.<br><em>Une seconde.</em>') + phone(chat('07:03', 'Épicerie Ben Salah', [['c', Q]], 'c', '', 1)) + who('📱 Sami')],
+  [3.6, brand + cap('07:03', 'Le commerçant est <em>prévenu tout de suite</em>') + phone(mHome('07:03', [['0', 'Commandes'], ['0', 'En prépa.'], ['128', 'Abonnés']]) + notif('💬 Sami', Q)) + who('🏪 L’épicier, au comptoir')],
+  [4.2, brand + cap('07:04', 'Il répond en un geste.<br><em>Et propose mieux.</em>') + phone(chat('07:04', 'Sami', [['c', Q], ['m', A1], ['m', A2]], 'm', `<div><span class="chip">Oui, disponible ✅</span><span class="chip">Plus en stock ❌</span><span class="chip hot">${A1}</span><span class="chip">Arrivage demain 🚚</span></div>`, 2)) + who('🏪 L’épicier')],
+  [3.8, brand + cap('07:05', 'Sami commande.<br><em>Sans quitter le canapé.</em>') + phone(chat('07:05', 'Épicerie Ben Salah', [['c', Q], ['m', A1], ['m', A2], ['c', 'Parfait, je commande 🙏']], 'c', '<div class="btn hot">🛒 Commander 2 articles · 4,700 DT</div>', 1) + notif('Épicerie Ben Salah', A2)) + who('📱 Sami')],
+  [3.6, brand + cap('07:06', 'Accepté.<br><em>Le client est prévenu.</em>') + phone(order('07:06', true, 0, '<div class="row"><div class="btn hot" style="flex:1">✅ Accepter</div><div class="btn sec" style="flex:1">Refuser</div></div>') + notif('🛒 Nouvelle commande', 'Sami (retrait)')) + who('🏪 L’épicier')],
+  [3.2, brand + cap('07:07', 'Et le stock <em>se met à jour tout seul</em>') + phone(stock('07:07')) + who('🏪 L’épicier')],
+  [4.2, brand + cap('07:30', '🥖 Le pain arrive.<br><em>Un seul geste…</em>') + phone(mHome('07:30', [['0', 'Commandes'], ['1', 'En prépa.', 1], ['128', 'Abonnés']], '<span class="chip hot">🥖 Le pain est arrivé !</span><span class="chip">🥛 Le lait est arrivé</span><div class="sent">✓ Envoyé à vos 128 abonnés</div>') + '<div class="ripple"><i></i><i></i><i></i></div>') + who('🏪 L’épicier')],
+  [3.8, brand + cap('07:30', '…et <em>tout le quartier</em> le sait') + phone(lock('07:30', notif('Épicerie Ben Salah', '🥖 Le pain est arrivé !'))) + who('📱 Tous les abonnés')],
+  [3.8, brand + cap('07:58', 'Prête quand il passe.<br><em>Il ne descend qu’une fois.</em>') + phone(lock('07:58', notif('Épicerie Ben Salah', 'Votre commande est prête 🛍️') + notif('Épicerie Ben Salah', '🥖 Le pain est arrivé !', '28 min', 'n2'))) + who('📱 Sami')],
+  [5.2, `<div class="big"><div class="logo2">3attar<b>عطّار</b></div><div class="tag">Ton quartier,<br>dans ta poche.</div><div class="duo"><div><b>Clients</b>Demandez avant de descendre, commandez à distance.</div><div><b>Commerçants</b>Prévenez tous vos clients d’un geste.</div></div><div class="url">threeattar.onrender.com</div></div>`],
+];
+const starts = []; let acc = 0; for (const [d] of SC) { starts.push(acc); acc += d; }
+window.TOTAL = acc;
+let cur = -1;
+const v = document.getElementById('v');
+// Affiche l'image à l'instant t (secondes) : scène + position des animations CSS
+window.seek = (t) => {
+  let k = starts.length - 1; while (k > 0 && starts[k] > t) k--;
+  if (k !== cur) { v.innerHTML = SC[k][1]; cur = k; }
+  const local = (t - starts[k]) * 1000;
+  for (const a of document.getAnimations()) { a.pause(); a.currentTime = local; }
+  // stock : 6 → 5 au milieu de la scène
+  for (const e of v.querySelectorAll('[data-swap]')) e.textContent = local > 900 ? e.dataset.swap : '6';
+};
+window.seek(0);
+}
+</script>
+</body>
+</html>
