@@ -42,10 +42,9 @@ mise à jour s'installe quand même par-dessus la précédente. (Changer de clé
 Sur le téléphone : ouvrir le lien, télécharger, autoriser « Installer des applis inconnues » pour le navigateur, installer.
 
 ### 4. Le site web
-Le même code produit le site (`npm run build:web` → dossier `dist/`, aussi disponible comme artefact
-« site-web » de chaque build GitHub Actions). Il reste à choisir un hébergement gratuit (Render, Netlify,
-Cloudflare Pages…). Une fois en ligne, définir la variable `EXPO_PUBLIC_WEB_URL` (onglet **Variables**) :
-les QR codes pointeront alors vers le site, qui s'ouvre sur n'importe quel téléphone, même sans l'appli.
+En ligne sur **https://threeattar.onrender.com** (site statique Render gratuit, reconstruit à chaque push
+sur la branche). Les QR codes pointent vers cette adresse : ils s'ouvrent sur n'importe quel téléphone,
+même sans l'appli. Pour une autre adresse, définir `EXPO_PUBLIC_WEB_URL`.
 
 ## Développement local
 ```bash

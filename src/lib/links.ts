@@ -2,7 +2,8 @@ import * as Linking from 'expo-linking';
 
 /** Lien encodé dans le QR code d'un commerce : l'ouvrir abonne directement le client. */
 export function shopJoinLink(shopId: string): string {
-  const web = process.env.EXPO_PUBLIC_WEB_URL;
+  // Le site web (Render) s'ouvre sur n'importe quel téléphone, avec ou sans l'appli
+  const web = process.env.EXPO_PUBLIC_WEB_URL || 'https://threeattar.onrender.com';
   if (web) return `${web.replace(/\/$/, '')}/s/${shopId}`;
   return Linking.createURL(`/s/${shopId}`);
 }
