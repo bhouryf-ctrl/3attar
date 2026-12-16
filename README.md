@@ -56,10 +56,18 @@ npm run typecheck
 ```
 
 ## Notifications
-- **Appli ouverte ou en arrière-plan** : les annonces et messages arrivent en direct (Supabase Realtime).
-- **Appli fermée (push)** : la base envoie déjà les notifications (déclencheurs dans `schema.sql`) dès qu'un
-  téléphone a enregistré son jeton. Pour que le téléphone obtienne ce jeton, il reste à relier l'appli à un
-  projet Expo (EAS, gratuit) et à Firebase (gratuit) : c'est la prochaine étape.
+- **Appli ouverte ou en arrière-plan** : annonces, commandes et messages arrivent en direct (Supabase Realtime).
+- **Appli fermée** : envoyées par Firebase Cloud Messaging. La base appelle la fonction Edge
+  [`supabase/functions/push`](supabase/functions/push/index.ts) (déjà déployée) à chaque événement ;
+  SQL correspondant : [`supabase/push.sql`](supabase/push.sql).
+
+Mise en place (une fois) :
+1. console.firebase.google.com → **Créer un projet** (gratuit, Google Analytics inutile).
+2. **Ajouter une appli Android**, nom du package `tn.attar.app` → télécharger `google-services.json`.
+   Le mettre à la racine du dépôt (**Add file → Upload files**), ou le coller dans le secret GitHub `GOOGLE_SERVICES_JSON`.
+3. Firebase → ⚙️ **Paramètres du projet → Comptes de service → Générer une nouvelle clé privée** (fichier JSON, secret).
+4. Supabase → **Edge Functions → Secrets** → ajouter `FIREBASE_SERVICE_ACCOUNT` avec tout le contenu de ce fichier.
+5. Réinstaller l'APK suivant, se reconnecter et accepter les notifications.
 
 ## Structure
 ```

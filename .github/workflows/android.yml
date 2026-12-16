@@ -41,6 +41,15 @@ jobs:
       - name: Vérification TypeScript
         run: npx tsc --noEmit
 
+      - name: Firebase (notifications appli fermée)
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ ! -f google-services.json ] && [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > google-services.json
+          fi
+          if [ -f google-services.json ]; then echo "Firebase configuré"; else echo "::warning::Pas de google-services.json : APK sans notifications appli fermée"; fi
+
       - name: Génération du projet Android
         run: npx expo prebuild --platform android --no-install
 

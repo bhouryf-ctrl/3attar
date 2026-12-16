@@ -1,4 +1,3 @@
-import Constants from 'expo-constants';
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
@@ -15,31 +14,40 @@ if (Platform.OS !== 'web') {
   });
 }
 
+async function saveToken(userId: string, token: string) {
+  await supabase.from('profiles').update({ push_token: token }).eq('id', userId);
+}
+
 /**
- * Demande l'autorisation et enregistre le jeton push du téléphone.
- * Le jeton n'est obtenu que si l'appli est liée à un projet Expo (projectId)
- * et à Firebase (voir README). Sinon on continue sans push, sans erreur.
+ * Demande l'autorisation et enregistre le jeton Firebase (FCM) du téléphone,
+ * utilisé pour les notifications quand l'appli est fermée.
+ * Sans Firebase configuré (google-services.json), on continue sans push, sans erreur.
+ * Renvoie une fonction pour arrêter le suivi du jeton.
  */
-export async function registerPushToken(userId: string): Promise<void> {
-  if (Platform.OS === 'web' || !Device.isDevice) return;
+export async function registerPushToken(userId: string): Promise<() => void> {
+  const noop = () => {};
+  if (Platform.OS !== 'android' || !Device.isDevice) return noop;
   try {
-    if (Platform.OS === 'android') {
-      await Notifications.setNotificationChannelAsync('default', {
-        name: 'Annonces et messages',
-        importance: Notifications.AndroidImportance.HIGH,
-      });
-    }
+    await Notifications.setNotificationChannelAsync('default', {
+      name: 'Annonces, commandes et messages',
+      importance: Notifications.AndroidImportance.HIGH,
+      sound: 'default',
+    });
     let { status } = await Notifications.getPermissionsAsync();
     if (status !== 'granted') status = (await Notifications.requestPermissionsAsync()).status;
-    if (status !== 'granted') return;
+    if (status !== 'granted') return noop;
 
-    const projectId =
-      Constants.expoConfig?.extra?.eas?.projectId ?? Constants.easConfig?.projectId ?? undefined;
-    if (!projectId) return;
-    const token = (await Notifications.getExpoPushTokenAsync({ projectId })).data;
-    await supabase.from('profiles').update({ push_token: token }).eq('id', userId);
+    const { data } = await Notifications.getDevicePushTokenAsync();
+    if (typeof data === 'string' && data) await saveToken(userId, data);
+
+    // Firebase peut renouveler le jeton : on garde la base à jour
+    const sub = Notifications.addPushTokenListener((t) => {
+      if (typeof t.data === 'string' && t.data) saveToken(userId, t.data);
+    });
+    return () => sub.remove();
   } catch (e) {
     console.warn('Notifications push indisponibles :', e);
+    return noop;
   }
 }
 

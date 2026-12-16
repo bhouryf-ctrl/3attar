@@ -11,20 +11,21 @@ import { SessionProvider, useSession } from '../lib/session';
 function PushSetup() {
   const { session } = useSession();
   useEffect(() => {
-    if (session) registerPushToken(session.user.id);
+    if (!session) return;
+    let stop = () => {};
+    registerPushToken(session.user.id).then((f) => (stop = f));
+    return () => stop();
   }, [session]);
 
-  // Toucher une notification ouvre la bonne page
+  // Toucher une notification ouvre la bonne page, même si l'appli était fermée
+  const response = Notifications.useLastNotificationResponse();
   useEffect(() => {
-    if (Platform.OS === 'web') return;
-    const sub = Notifications.addNotificationResponseReceivedListener((r) => {
-      const data = r.notification.request.content.data as { shopId?: string; conversationId?: string; orderId?: string };
-      if (data?.orderId) router.push(`/order/${data.orderId}`);
-      else if (data?.conversationId) router.push(`/chat/${data.conversationId}`);
-      else if (data?.shopId) router.push(`/shop/${data.shopId}`);
-    });
-    return () => sub.remove();
-  }, []);
+    if (Platform.OS === 'web' || !response || !session) return;
+    const data = response.notification.request.content.data as { shopId?: string; conversationId?: string; orderId?: string };
+    if (data?.orderId) router.push(`/order/${data.orderId}`);
+    else if (data?.conversationId) router.push(`/chat/${data.conversationId}`);
+    else if (data?.shopId) router.push(`/shop/${data.shopId}`);
+  }, [response, session]);
   return null;
 }
 
