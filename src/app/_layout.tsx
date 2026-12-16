@@ -17,10 +17,15 @@ function PushSetup() {
     return () => stop();
   }, [session]);
 
-  // Toucher une notification ouvre la bonne page, même si l'appli était fermée
+  return null;
+}
+
+/** Toucher une notification ouvre la bonne page, même si l'appli était fermée (téléphone seulement). */
+function NotificationTap() {
+  const { session } = useSession();
   const response = Notifications.useLastNotificationResponse();
   useEffect(() => {
-    if (Platform.OS === 'web' || !response || !session) return;
+    if (!response || !session) return;
     const data = response.notification.request.content.data as { shopId?: string; conversationId?: string; orderId?: string };
     if (data?.orderId) router.push(`/order/${data.orderId}`);
     else if (data?.conversationId) router.push(`/chat/${data.conversationId}`);
@@ -33,6 +38,7 @@ export default function RootLayout() {
   return (
     <SessionProvider>
       <PushSetup />
+      {Platform.OS !== 'web' && <NotificationTap />}
       <RealtimeAlerts />
       <StatusBar style="dark" />
       <Stack
