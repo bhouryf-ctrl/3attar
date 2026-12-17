@@ -5,6 +5,7 @@ import { Button, Card, colors, Empty, Input, styles } from '../../components/ui'
 import { useSession } from '../../lib/session';
 import { supabase } from '../../lib/supabase';
 import { dt, type Product } from '../../lib/types';
+import { t } from '../../lib/i18n';
 
 type Draft = { id?: string; name: string; price: string; unit: string; quantity: string };
 const EMPTY: Draft = { name: '', price: '', unit: '', quantity: '0' };
@@ -45,9 +46,9 @@ export default function Stock() {
     const name = draft.name.trim();
     const price = draft.price.trim() ? Number(draft.price.replace(',', '.')) : null;
     const quantity = parseInt(draft.quantity || '0', 10);
-    if (!name) return setError('Le nom est obligatoire.');
-    if (price !== null && (isNaN(price) || price < 0)) return setError('Prix invalide.');
-    if (isNaN(quantity) || quantity < 0) return setError('Quantité invalide.');
+    if (!name) return setError(t('Le nom est obligatoire.'));
+    if (price !== null && (isNaN(price) || price < 0)) return setError(t('Prix invalide.'));
+    if (isNaN(quantity) || quantity < 0) return setError(t('Quantité invalide.'));
     setBusy(true);
     const fields = { name, price, unit: draft.unit.trim(), quantity, updated_at: new Date().toISOString() };
     const { error } = draft.id
@@ -71,8 +72,8 @@ export default function Stock() {
   if (!myShop) {
     return (
       <View style={styles.screen}>
-        <Empty text="Créez d’abord votre boutique." />
-        <Button title="Créer ma boutique" onPress={() => router.push('/my-shop')} style={{ marginTop: 16 }} />
+        <Empty text={t('Créez d’abord votre boutique.')} />
+        <Button title={t('Créer ma boutique')} onPress={() => router.push('/my-shop')} style={{ marginTop: 16 }} />
       </View>
     );
   }
@@ -87,13 +88,15 @@ export default function Stock() {
         keyExtractor={(p) => p.id}
         ListHeaderComponent={
           <View>
-            <Input value={q} onChangeText={setQ} placeholder="Rechercher un produit…" />
+            <Input value={q} onChangeText={setQ} placeholder={t('Rechercher un produit…')} />
             <Text style={[styles.muted, { marginBottom: 8 }]}>
-              {products.length} produit(s){outOfStock ? ` · ${outOfStock} épuisé(s)` : ''}. Touchez un produit pour le modifier.
+              {t('{n} produit(s)', { n: products.length })}
+              {outOfStock ? t(' · {n} épuisé(s)', { n: outOfStock }) : ''}
+              {t('. Touchez un produit pour le modifier.')}
             </Text>
           </View>
         }
-        ListEmptyComponent={<Empty text="Aucun produit. Ajoutez ce que vous avez en stock : vos clients pourront le voir et le commander." />}
+        ListEmptyComponent={<Empty text={t('Aucun produit. Ajoutez ce que vous avez en stock : vos clients pourront le voir et le commander.')} />}
         renderItem={({ item }) => (
           <Card style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Pressable
@@ -111,7 +114,7 @@ export default function Stock() {
             >
               <Text style={[styles.body, { fontWeight: '600' }]}>{item.name}</Text>
               <Text style={styles.muted}>
-                {item.price !== null ? dt(item.price) : 'Prix non indiqué'}
+                {item.price !== null ? dt(item.price) : t('Prix non indiqué')}
                 {item.unit ? ` / ${item.unit}` : ''}
               </Text>
             </Pressable>
@@ -136,7 +139,7 @@ export default function Stock() {
 
       <View style={{ position: 'absolute', left: 16, right: 16, bottom: 16 }}>
         <Button
-          title="+ Ajouter un produit"
+          title={t('+ Ajouter un produit')}
           onPress={() => {
             setError(null);
             setDraft({ ...EMPTY });
@@ -147,14 +150,14 @@ export default function Stock() {
       <Modal visible={!!draft} transparent animationType="slide" onRequestClose={() => setDraft(null)}>
         <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.35)' }}>
           <View style={{ backgroundColor: colors.bg, padding: 20, borderTopLeftRadius: 20, borderTopRightRadius: 20 }}>
-            <Text style={[styles.h2, { fontSize: 19 }]}>{draft?.id ? 'Modifier le produit' : 'Nouveau produit'}</Text>
+            <Text style={[styles.h2, { fontSize: 19 }]}>{draft?.id ? t('Modifier le produit') : t('Nouveau produit')}</Text>
             {draft && (
               <>
-                <Input label="Nom" value={draft.name} onChangeText={(name) => setDraft({ ...draft, name })} placeholder="Ex. Lait 1 L" />
+                <Input label={t('Nom')} value={draft.name} onChangeText={(name) => setDraft({ ...draft, name })} placeholder={t('Ex. Lait 1 L')} />
                 <View style={{ flexDirection: 'row', gap: 8 }}>
                   <View style={{ flex: 1 }}>
                     <Input
-                      label="Prix (DT)"
+                      label={t('Prix (DT)')}
                       value={draft.price}
                       onChangeText={(price) => setDraft({ ...draft, price })}
                       keyboardType="decimal-pad"
@@ -162,11 +165,11 @@ export default function Stock() {
                     />
                   </View>
                   <View style={{ flex: 1 }}>
-                    <Input label="Unité" value={draft.unit} onChangeText={(unit) => setDraft({ ...draft, unit })} placeholder="kg, pièce…" />
+                    <Input label={t('Unité')} value={draft.unit} onChangeText={(unit) => setDraft({ ...draft, unit })} placeholder={t('kg, pièce…')} />
                   </View>
                   <View style={{ flex: 1 }}>
                     <Input
-                      label="En stock"
+                      label={t('En stock')}
                       value={draft.quantity}
                       onChangeText={(quantity) => setDraft({ ...draft, quantity: quantity.replace(/[^0-9]/g, '') })}
                       keyboardType="number-pad"
@@ -176,9 +179,9 @@ export default function Stock() {
               </>
             )}
             {error && <Text style={{ color: colors.danger, marginBottom: 8 }}>{error}</Text>}
-            <Button title="Enregistrer" onPress={save} loading={busy} />
-            {draft?.id && <Button title="Supprimer ce produit" variant="ghost" onPress={remove} style={{ marginTop: 4 }} />}
-            <Button title="Annuler" variant="ghost" onPress={() => setDraft(null)} />
+            <Button title={t('Enregistrer')} onPress={save} loading={busy} />
+            {draft?.id && <Button title={t('Supprimer ce produit')} variant="ghost" onPress={remove} style={{ marginTop: 4 }} />}
+            <Button title={t('Annuler')} variant="ghost" onPress={() => setDraft(null)} />
           </View>
         </View>
       </Modal>

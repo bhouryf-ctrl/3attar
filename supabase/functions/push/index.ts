@@ -14,13 +14,28 @@ type Push = { tokens: (string | null | undefined)[]; title: string; body: string
 
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 
-const STATUS_TEXT: Record<string, string> = {
-  acceptee: 'Votre commande est acceptée ✅',
-  prete: 'Votre commande est prête 🛍️',
-  terminee: 'Commande terminée, merci !',
-  refusee: 'Votre commande a été refusée ❌',
-  annulee: 'Commande annulée par le client',
+// Textes des notifications de commande, dans la langue du destinataire (fr ou tn = tunisien)
+const STATUS_TEXT: Record<string, Record<string, string>> = {
+  fr: {
+    acceptee: 'Votre commande est acceptée ✅',
+    prete: 'Votre commande est prête 🛍️',
+    terminee: 'Commande terminée, merci !',
+    refusee: 'Votre commande a été refusée ❌',
+    annulee: 'Commande annulée par le client',
+  },
+  tn: {
+    acceptee: 'الكوموند متاعك تقبلت ✅',
+    prete: 'الكوموند متاعك حاضرة 🛍️',
+    terminee: 'الكوموند كملت، يعيشك!',
+    refusee: 'الكوموند متاعك ترفضت ❌',
+    annulee: 'الحريف بطّل الكوموند',
+  },
 };
+const TXT: Record<string, Record<string, string>> = {
+  fr: { newOrder: '🛒 Nouvelle commande', aClient: 'Un client', delivery: 'livraison', pickup: 'retrait' },
+  tn: { newOrder: '🛒 كوموند جديدة', aClient: 'حريف', delivery: 'توصيل', pickup: 'من الحانوت' },
+};
+const lng = (l: unknown) => (l === 'tn' ? 'tn' : 'fr');
 
 // ---------- Jeton d'accès Google (compte de service) ----------
 
@@ -94,14 +109,14 @@ async function build(kind: Kind, id: string): Promise<{ key: string; push: Push 
     const fromShop = m.sender_id === ownerId;
     const recipient = fromShop ? conv.client_id : ownerId;
     const [{ data: to }, { data: from }] = await Promise.all([
-      db.from('profiles').select('push_token').eq('id', recipient).maybeSingle(),
+      db.from('profiles').select('push_token, lang').eq('id', recipient).maybeSingle(),
       db.from('profiles').select('full_name').eq('id', m.sender_id).maybeSingle(),
     ]);
     return {
       key: `message:${id}`,
       push: {
         tokens: [to?.push_token],
-        title: fromShop ? conv.shops.name : from?.full_name || 'Un client',
+        title: fromShop ? conv.shops.name : from?.full_name || TXT[lng(to?.lang)].aClient,
         body: m.body,
         data: { conversationId: m.conversation_id },
       },
@@ -118,23 +133,24 @@ async function build(kind: Kind, id: string): Promise<{ key: string; push: Push 
   const shop = (o as any).shops;
 
   if (kind === 'order_new') {
-    const { data: owner } = await db.from('profiles').select('push_token').eq('id', shop.owner_id).maybeSingle();
-    const client = (o as any).profiles?.full_name || 'Un client';
+    const { data: owner } = await db.from('profiles').select('push_token, lang').eq('id', shop.owner_id).maybeSingle();
+    const tx = TXT[lng(owner?.lang)];
+    const client = (o as any).profiles?.full_name || tx.aClient;
     return {
       key: `order_new:${id}`,
       push: {
         tokens: [owner?.push_token],
-        title: '🛒 Nouvelle commande',
-        body: `${client} (${o.mode === 'livraison' ? 'livraison' : 'retrait'})`,
+        title: tx.newOrder,
+        body: `${client} (${o.mode === 'livraison' ? tx.delivery : tx.pickup})`,
         data: { orderId: id },
       },
     };
   }
 
-  const text = STATUS_TEXT[o.status];
-  if (!text) return null;
+  if (!STATUS_TEXT.fr[o.status]) return null;
   const recipient = o.status === 'annulee' ? shop.owner_id : o.client_id;
-  const { data: to } = await db.from('profiles').select('push_token').eq('id', recipient).maybeSingle();
+  const { data: to } = await db.from('profiles').select('push_token, lang').eq('id', recipient).maybeSingle();
+  const text = STATUS_TEXT[lng(to?.lang)][o.status];
   return {
     key: `order_status:${id}:${o.status}`,
     push: { tokens: [to?.push_token], title: shop.name, body: text, data: { orderId: id } },

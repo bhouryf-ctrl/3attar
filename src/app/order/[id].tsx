@@ -7,6 +7,7 @@ import { openConversation } from '../../lib/conversations';
 import { useSession } from '../../lib/session';
 import { supabase } from '../../lib/supabase';
 import { dt, type Order, type OrderStatus } from '../../lib/types';
+import { locale, t } from '../../lib/i18n';
 
 const STEPS: OrderStatus[] = ['nouvelle', 'acceptee', 'prete', 'terminee'];
 const STEP_LABEL: Record<string, string> = { nouvelle: 'Envoyée', acceptee: 'Acceptée', prete: 'Prête', terminee: 'Terminée' };
@@ -56,7 +57,7 @@ export default function OrderPage() {
   }
 
   if (!loaded) return <Loading />;
-  if (!order) return <Empty text="Commande introuvable." />;
+  if (!order) return <Empty text={t('Commande introuvable.')} />;
 
   const isOwner = order.shops?.owner_id === session?.user.id;
   const stepIndex = STEPS.indexOf(order.status);
@@ -67,13 +68,14 @@ export default function OrderPage() {
       <Card>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <Text style={[styles.title, { fontSize: 19, flex: 1 }]}>
-            {isOwner ? order.profiles?.full_name || 'Client' : order.shops?.name}
+            {isOwner ? order.profiles?.full_name || t('Client') : order.shops?.name}
           </Text>
           <StatusBadge status={order.status} />
         </View>
         <Text style={[styles.muted, { marginTop: 4 }]}>
-          Passée le{' '}
-          {new Date(order.created_at).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
+          {t('Passée le {date}', {
+            date: new Date(order.created_at).toLocaleString(locale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }),
+          })}
         </Text>
 
         {!closed && (
@@ -89,7 +91,7 @@ export default function OrderPage() {
                   }}
                 />
                 <Text style={{ fontSize: 11, marginTop: 4, color: i <= stepIndex ? colors.primary : colors.muted }}>
-                  {STEP_LABEL[s]}
+                  {t(STEP_LABEL[s])}
                 </Text>
               </View>
             ))}
@@ -98,7 +100,7 @@ export default function OrderPage() {
       </Card>
 
       <Card>
-        <Text style={styles.h2}>Articles</Text>
+        <Text style={styles.h2}>{t('Articles')}</Text>
         {(order.order_items ?? []).map((it) => (
           <View key={it.id} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 5 }}>
             <Text style={[styles.body, { flex: 1 }]}>
@@ -110,7 +112,7 @@ export default function OrderPage() {
         ))}
         {order.total > 0 && (
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', borderTopWidth: 1, borderColor: colors.border, marginTop: 8, paddingTop: 8 }}>
-            <Text style={[styles.body, { fontWeight: '700' }]}>Total</Text>
+            <Text style={[styles.body, { fontWeight: '700' }]}>{t('Total')}</Text>
             <Text style={[styles.body, { fontWeight: '700' }]}>{dt(order.total)}</Text>
           </View>
         )}
@@ -118,34 +120,34 @@ export default function OrderPage() {
 
       <Card>
         <Text style={styles.body}>
-          {order.mode === 'livraison' ? `🛵 Livraison : ${order.address}` : '🏪 Retrait en boutique'}
+          {order.mode === 'livraison' ? t('🛵 Livraison : {address}', { address: order.address }) : t('🏪 Retrait en boutique')}
         </Text>
-        {order.note ? <Text style={[styles.muted, { marginTop: 6 }]}>Note : {order.note}</Text> : null}
-        <Text style={[styles.muted, { marginTop: 6 }]}>Paiement à la remise de la commande.</Text>
+        {order.note ? <Text style={[styles.muted, { marginTop: 6 }]}>{t('Note : {note}', { note: order.note })}</Text> : null}
+        <Text style={[styles.muted, { marginTop: 6 }]}>{t('Paiement à la remise de la commande.')}</Text>
       </Card>
 
       {error && <Text style={{ color: colors.danger, marginBottom: 10 }}>{error}</Text>}
 
       {isOwner && order.status === 'nouvelle' && (
         <View style={{ flexDirection: 'row', gap: 8, marginBottom: 8 }}>
-          <Button title="✅ Accepter" onPress={() => setStatus('acceptee')} loading={busy === 'acceptee'} style={{ flex: 1 }} />
-          <Button title="Refuser" variant="secondary" onPress={() => setStatus('refusee')} loading={busy === 'refusee'} style={{ flex: 1 }} />
+          <Button title={t('✅ Accepter')} onPress={() => setStatus('acceptee')} loading={busy === 'acceptee'} style={{ flex: 1 }} />
+          <Button title={t('Refuser')} variant="secondary" onPress={() => setStatus('refusee')} loading={busy === 'refusee'} style={{ flex: 1 }} />
         </View>
       )}
       {isOwner && order.status === 'acceptee' && (
-        <Button title="🛍️ Commande prête" onPress={() => setStatus('prete')} loading={busy === 'prete'} style={{ marginBottom: 8 }} />
+        <Button title={t('🛍️ Commande prête')} onPress={() => setStatus('prete')} loading={busy === 'prete'} style={{ marginBottom: 8 }} />
       )}
       {isOwner && order.status === 'prete' && (
-        <Button title="Remise au client (terminer)" onPress={() => setStatus('terminee')} loading={busy === 'terminee'} style={{ marginBottom: 8 }} />
+        <Button title={t('Remise au client (terminer)')} onPress={() => setStatus('terminee')} loading={busy === 'terminee'} style={{ marginBottom: 8 }} />
       )}
       {!isOwner && order.status === 'nouvelle' && (
-        <Button title="Annuler ma commande" variant="secondary" onPress={() => setStatus('annulee')} loading={busy === 'annulee'} style={{ marginBottom: 8 }} />
+        <Button title={t('Annuler ma commande')} variant="secondary" onPress={() => setStatus('annulee')} loading={busy === 'annulee'} style={{ marginBottom: 8 }} />
       )}
       {isOwner && order.status === 'nouvelle' && (
-        <Text style={[styles.muted, { marginBottom: 8 }]}>Accepter retire les articles de votre stock.</Text>
+        <Text style={[styles.muted, { marginBottom: 8 }]}>{t('Accepter retire les articles de votre stock.')}</Text>
       )}
 
-      <Button title={isOwner ? '💬 Écrire au client' : '💬 Écrire au commerçant'} variant="ghost" onPress={chat} />
+      <Button title={isOwner ? t('💬 Écrire au client') : t('💬 Écrire au commerçant')} variant="ghost" onPress={chat} />
     </ScrollView>
   );
 }

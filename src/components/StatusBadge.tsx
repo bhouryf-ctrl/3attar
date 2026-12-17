@@ -1,5 +1,6 @@
 import { Text } from 'react-native';
 import { STATUS, type OrderStatus } from '../lib/types';
+import { t } from '../lib/i18n';
 
 export function StatusBadge({ status }: { status: OrderStatus }) {
   const s = STATUS[status];
@@ -16,7 +17,7 @@ export function StatusBadge({ status }: { status: OrderStatus }) {
         fontWeight: '600',
       }}
     >
-      {s.label}
+      {t(s.label)}
     </Text>
   );
 }

@@ -7,6 +7,7 @@ import { timeAgo } from '../../lib/links';
 import { useSession } from '../../lib/session';
 import { supabase } from '../../lib/supabase';
 import { ACTIVE_STATUSES, dt, type Order } from '../../lib/types';
+import { t as tr } from '../../lib/i18n';
 
 export default function Orders() {
   const { session, profile, myShop } = useSession();
@@ -60,7 +61,7 @@ export default function Orders() {
           {(['cours', 'historique'] as const).map((t) => (
             <Pressable key={t} onPress={() => setTab(t)} style={[styles.chip, tab === t && styles.chipActive]}>
               <Text style={{ color: tab === t ? '#fff' : colors.text, fontWeight: '600' }}>
-                {t === 'cours' ? 'En cours' : 'Historique'}
+                {t === 'cours' ? tr('En cours') : tr('Historique')}
               </Text>
             </Pressable>
           ))}
@@ -70,16 +71,16 @@ export default function Orders() {
         <Empty
           text={
             tab === 'historique'
-              ? 'Aucune commande passée.'
+              ? tr('Aucune commande passée.')
               : merchant
-                ? 'Aucune commande en cours. Les commandes de vos clients arrivent ici.'
-                : 'Aucune commande en cours. Ouvrez un commerce pour commander à distance.'
+                ? tr('Aucune commande en cours. Les commandes de vos clients arrivent ici.')
+                : tr('Aucune commande en cours. Ouvrez un commerce pour commander à distance.')
           }
         />
       }
       renderItem={({ item }) => {
         const count = (item.order_items ?? []).reduce((s, i) => s + i.quantity, 0);
-        const who = merchant ? item.profiles?.full_name || 'Client' : item.shops?.name || 'Commerce';
+        const who = merchant ? item.profiles?.full_name || tr('Client') : item.shops?.name || tr('Commerce');
         return (
           <Pressable onPress={() => router.push(`/order/${item.id}`)}>
             <Card>
@@ -92,7 +93,7 @@ export default function Orders() {
               </Text>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 6 }}>
                 <Text style={styles.muted}>
-                  {item.mode === 'livraison' ? '🛵 Livraison' : '🏪 Retrait'} · {count} article(s) · {timeAgo(item.created_at)}
+                  {item.mode === 'livraison' ? tr('🛵 Livraison') : tr('🏪 Retrait')} · {tr('{n} article(s)', { n: count })} · {timeAgo(item.created_at)}
                 </Text>
                 {item.total > 0 && <Text style={{ fontWeight: '700', color: colors.text }}>{dt(item.total)}</Text>}
               </View>

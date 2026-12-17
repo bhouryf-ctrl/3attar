@@ -5,6 +5,7 @@ import { Card, colors, Empty, Input, styles } from '../../components/ui';
 import { useSession } from '../../lib/session';
 import { supabase } from '../../lib/supabase';
 import { CATEGORIES, categoryLabel, type Shop } from '../../lib/types';
+import { t } from '../../lib/i18n';
 
 export default function Shops() {
   const { session } = useSession();
@@ -43,26 +44,26 @@ export default function Shops() {
       keyExtractor={(s) => s.id}
       ListHeaderComponent={
         <View>
-          <Input value={q} onChangeText={setQ} placeholder="Rechercher un commerce, une ville…" />
+          <Input value={q} onChangeText={setQ} placeholder={t('Rechercher un commerce, une ville…')} />
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 8 }}>
             <Pressable onPress={() => setCat(null)} style={[styles.chip, !cat && styles.chipActive]}>
-              <Text style={{ color: !cat ? '#fff' : colors.text }}>Tous</Text>
+              <Text style={{ color: !cat ? '#fff' : colors.text }}>{t('Tous')}</Text>
             </Pressable>
             {CATEGORIES.map((c) => (
               <Pressable key={c.key} onPress={() => setCat(c.key)} style={[styles.chip, cat === c.key && styles.chipActive]}>
-                <Text style={{ color: cat === c.key ? '#fff' : colors.text }}>{c.label}</Text>
+                <Text style={{ color: cat === c.key ? '#fff' : colors.text }}>{t(c.label)}</Text>
               </Pressable>
             ))}
           </ScrollView>
         </View>
       }
-      ListEmptyComponent={<Empty text="Aucun commerce trouvé." />}
+      ListEmptyComponent={<Empty text={t('Aucun commerce trouvé.')} />}
       renderItem={({ item }) => (
         <Pressable onPress={() => router.push(`/shop/${item.id}`)}>
           <Card>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
               <Text style={[styles.body, { fontWeight: '700', fontSize: 16 }]}>{item.name}</Text>
-              {subscribed.has(item.id) && <Text style={{ color: colors.primary, fontWeight: '600' }}>✓ Abonné</Text>}
+              {subscribed.has(item.id) && <Text style={{ color: colors.primary, fontWeight: '600' }}>{t('✓ Abonné')}</Text>}
             </View>
             <Text style={styles.muted}>
               {categoryLabel(item.category)}

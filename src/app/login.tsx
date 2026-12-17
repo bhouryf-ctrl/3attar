@@ -4,6 +4,8 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } fro
 import { Button, colors, Input, styles } from '../components/ui';
 import { supabase } from '../lib/supabase';
 import type { Role } from '../lib/types';
+import { LangPicker } from '../components/LangPicker';
+import { t } from '../lib/i18n';
 
 export default function Login() {
   const { next } = useLocalSearchParams<{ next?: string }>();
@@ -22,7 +24,7 @@ export default function Login() {
     setError(null);
     setInfo(null);
     if (!email.trim() || password.length < 6) {
-      setError('E-mail et mot de passe (6 caractères minimum) obligatoires.');
+      setError(t('E-mail et mot de passe (6 caractères minimum) obligatoires.'));
       return;
     }
     setBusy(true);
@@ -32,7 +34,7 @@ export default function Login() {
         if (error) throw error;
         go();
       } else {
-        if (!fullName.trim()) throw new Error('Indiquez votre nom.');
+        if (!fullName.trim()) throw new Error(t('Indiquez votre nom.'));
         const { data, error } = await supabase.auth.signUp({
           email: email.trim(),
           password,
@@ -43,7 +45,7 @@ export default function Login() {
           if (role === 'commercant') router.replace('/my-shop');
           else go();
         } else {
-          setInfo('Compte créé. Confirmez votre adresse depuis l’e-mail reçu, puis connectez-vous.');
+          setInfo(t('Compte créé. Confirmez votre adresse depuis l’e-mail reçu, puis connectez-vous.'));
           setMode('login');
         }
       }
@@ -57,20 +59,21 @@ export default function Login() {
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={{ padding: 24, paddingTop: 72, maxWidth: 480, width: '100%', alignSelf: 'center' }}>
+        <LangPicker />
         <Text style={{ fontSize: 40, fontWeight: '800', color: colors.primary }}>3attar</Text>
         <Text style={[styles.muted, { fontSize: 16, marginBottom: 28 }]}>
-          Les commerçants de votre quartier, à portée de message.
+          {t('Les commerçants de votre quartier, à portée de message.')}
         </Text>
 
         {mode === 'signup' && (
           <>
-            <Input label="Nom" value={fullName} onChangeText={setFullName} placeholder="Votre nom ou celui de la boutique" />
-            <Text style={styles.label}>Je suis</Text>
+            <Input label={t('Nom')} value={fullName} onChangeText={setFullName} placeholder={t('Votre nom ou celui de la boutique')} />
+            <Text style={styles.label}>{t('Je suis')}</Text>
             <View style={{ flexDirection: 'row', marginBottom: 12 }}>
               {(['client', 'commercant'] as Role[]).map((r) => (
                 <Pressable key={r} onPress={() => setRole(r)} style={[styles.chip, role === r && styles.chipActive]}>
                   <Text style={{ color: role === r ? '#fff' : colors.text, fontWeight: '600' }}>
-                    {r === 'client' ? 'Client' : 'Commerçant'}
+                    {r === 'client' ? t('Client') : t('Commerçant')}
                   </Text>
                 </Pressable>
               ))}
@@ -78,17 +81,17 @@ export default function Login() {
           </>
         )}
 
-        <Input label="E-mail" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" />
-        <Input label="Mot de passe" value={password} onChangeText={setPassword} secureTextEntry autoComplete="password" />
+        <Input label={t('E-mail')} value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" />
+        <Input label={t('Mot de passe')} value={password} onChangeText={setPassword} secureTextEntry autoComplete="password" />
 
         {error && <Text style={{ color: colors.danger, marginBottom: 12 }}>{error}</Text>}
         {info && <Text style={{ color: colors.primary, marginBottom: 12 }}>{info}</Text>}
 
-        <Button title={mode === 'login' ? 'Se connecter' : 'Créer mon compte'} onPress={submit} loading={busy} />
+        <Button title={mode === 'login' ? t('Se connecter') : t('Créer mon compte')} onPress={submit} loading={busy} />
         <Button
           variant="ghost"
           style={{ marginTop: 8 }}
-          title={mode === 'login' ? 'Pas encore de compte ? S’inscrire' : 'Déjà inscrit ? Se connecter'}
+          title={mode === 'login' ? t('Pas encore de compte ? S’inscrire') : t('Déjà inscrit ? Se connecter')}
           onPress={() => {
             setMode(mode === 'login' ? 'signup' : 'login');
             setError(null);
@@ -100,8 +103,8 @@ export default function Login() {
 }
 
 function traduire(msg: string): string {
-  if (/invalid login credentials/i.test(msg)) return 'E-mail ou mot de passe incorrect.';
-  if (/already registered/i.test(msg)) return 'Un compte existe déjà avec cet e-mail.';
-  if (/email not confirmed/i.test(msg)) return 'Adresse e-mail pas encore confirmée.';
+  if (/invalid login credentials/i.test(msg)) return t('E-mail ou mot de passe incorrect.');
+  if (/already registered/i.test(msg)) return t('Un compte existe déjà avec cet e-mail.');
+  if (/email not confirmed/i.test(msg)) return t('Adresse e-mail pas encore confirmée.');
   return msg;
 }

@@ -1,4 +1,5 @@
 import * as Linking from 'expo-linking';
+import { locale, t } from './i18n';
 
 /** Lien encodé dans le QR code d'un commerce : l'ouvrir abonne directement le client. */
 export function shopJoinLink(shopId: string): string {
@@ -18,8 +19,8 @@ export function shopIdFromScan(data: string): string | null {
 
 export function timeAgo(iso: string): string {
   const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
-  if (s < 60) return "à l'instant";
-  if (s < 3600) return `il y a ${Math.floor(s / 60)} min`;
-  if (s < 86400) return `il y a ${Math.floor(s / 3600)} h`;
-  return new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+  if (s < 60) return t("à l'instant");
+  if (s < 3600) return t('il y a {n} min', { n: Math.floor(s / 60) });
+  if (s < 86400) return t('il y a {n} h', { n: Math.floor(s / 3600) });
+  return new Date(iso).toLocaleDateString(locale(), { day: 'numeric', month: 'short' });
 }

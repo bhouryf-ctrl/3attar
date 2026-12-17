@@ -4,6 +4,7 @@ import { useRef, useState } from 'react';
 import { Platform, Text, View } from 'react-native';
 import { Button, colors, Screen, styles } from '../components/ui';
 import { shopIdFromScan } from '../lib/links';
+import { t } from '../lib/i18n';
 
 export default function Scan() {
   const [permission, requestPermission] = useCameraPermissions();
@@ -14,8 +15,7 @@ export default function Scan() {
     return (
       <Screen>
         <Text style={styles.body}>
-          Sur ordinateur, scannez le QR code avec l’appareil photo de votre téléphone : il ouvrira directement la page
-          d’abonnement.
+          {t('Sur ordinateur, scannez le QR code avec l’appareil photo de votre téléphone : il ouvrira directement la page d’abonnement.')}
         </Text>
       </Screen>
     );
@@ -26,9 +26,9 @@ export default function Scan() {
     return (
       <Screen style={{ justifyContent: 'center' }}>
         <Text style={[styles.body, { marginBottom: 16, textAlign: 'center' }]}>
-          L’appareil photo sert à scanner le QR code affiché chez votre commerçant.
+          {t('L’appareil photo sert à scanner le QR code affiché chez votre commerçant.')}
         </Text>
-        <Button title="Autoriser l’appareil photo" onPress={requestPermission} />
+        <Button title={t('Autoriser l’appareil photo')} onPress={requestPermission} />
       </Screen>
     );
   }
@@ -43,7 +43,7 @@ export default function Scan() {
           if (done.current) return;
           const id = shopIdFromScan(data);
           if (!id) {
-            setError('Ce QR code n’est pas celui d’un commerce 3attar.');
+            setError(t('Ce QR code n’est pas celui d’un commerce 3attar.'));
             return;
           }
           done.current = true;
@@ -62,7 +62,7 @@ export default function Scan() {
             overflow: 'hidden',
           }}
         >
-          {error ?? 'Visez le QR code du commerçant'}
+          {error ?? t('Visez le QR code du commerçant')}
         </Text>
       </View>
     </View>

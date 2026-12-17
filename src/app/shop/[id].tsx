@@ -7,6 +7,7 @@ import { timeAgo } from '../../lib/links';
 import { useSession } from '../../lib/session';
 import { supabase } from '../../lib/supabase';
 import { categoryLabel, dt, type Announcement, type Product, type Shop } from '../../lib/types';
+import { t } from '../../lib/i18n';
 
 export default function ShopPage() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -114,7 +115,7 @@ export default function ShopPage() {
   async function order() {
     if (!session) return needLogin();
     setError(null);
-    if (mode === 'livraison' && !address.trim()) return setError('Indiquez l’adresse de livraison.');
+    if (mode === 'livraison' && !address.trim()) return setError(t('Indiquez l’adresse de livraison.'));
     setBusy(true);
     const { data, error } = await supabase.rpc('place_order', {
       p_shop: id,
@@ -137,7 +138,7 @@ export default function ShopPage() {
   }
 
   if (!loaded) return <Loading />;
-  if (!shop) return <Empty text="Ce commerce n’existe plus." />;
+  if (!shop) return <Empty text={t('Ce commerce n’existe plus.')} />;
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
@@ -151,24 +152,24 @@ export default function ShopPage() {
             {shop.city ? `, ${shop.city}` : ''}
           </Text>
           {shop.description ? <Text style={[styles.body, { marginTop: 8 }]}>{shop.description}</Text> : null}
-          {followers !== null && <Text style={[styles.muted, { marginTop: 8 }]}>{followers} abonné(s)</Text>}
+          {followers !== null && <Text style={[styles.muted, { marginTop: 8 }]}>{t('{n} abonné(s)', { n: followers })}</Text>}
         </Card>
 
         {isOwner ? (
           <View style={{ flexDirection: 'row', gap: 8 }}>
-            <Button title="📦 Gérer le stock" onPress={() => router.push('/(tabs)/stock')} style={{ flex: 1 }} />
-            <Button title="QR code" variant="secondary" onPress={() => router.push('/my-shop')} style={{ flex: 1 }} />
+            <Button title={t('📦 Gérer le stock')} onPress={() => router.push('/(tabs)/stock')} style={{ flex: 1 }} />
+            <Button title={t('QR code')} variant="secondary" onPress={() => router.push('/my-shop')} style={{ flex: 1 }} />
           </View>
         ) : (
           <View style={{ flexDirection: 'row', gap: 8 }}>
             <Button
-              title={subscribed ? '✓ Abonné' : '🔔 S’abonner'}
+              title={subscribed ? t('✓ Abonné') : t('🔔 S’abonner')}
               variant={subscribed ? 'secondary' : 'primary'}
               onPress={toggle}
               loading={busy && !checkout}
               style={{ flex: 1 }}
             />
-            <Button title="💬 Poser une question" variant="secondary" onPress={ask} style={{ flex: 1 }} />
+            <Button title={t('💬 Poser une question')} variant="secondary" onPress={ask} style={{ flex: 1 }} />
           </View>
         )}
 
@@ -179,11 +180,11 @@ export default function ShopPage() {
           </Card>
         )}
 
-        <Text style={styles.h2}>Produits</Text>
-        {products.length > 6 && <Input value={q} onChangeText={setQ} placeholder="Rechercher un produit…" />}
+        <Text style={styles.h2}>{t('Produits')}</Text>
+        {products.length > 6 && <Input value={q} onChangeText={setQ} placeholder={t('Rechercher un produit…')} />}
         {shown.length === 0 && (
           <Text style={[styles.muted, { marginBottom: 12 }]}>
-            {products.length ? 'Aucun produit trouvé.' : 'Ce commerçant n’a pas encore mis ses produits en ligne. Posez-lui votre question !'}
+            {products.length ? t('Aucun produit trouvé.') : t('Ce commerçant n’a pas encore mis ses produits en ligne. Posez-lui votre question !')}
           </Text>
         )}
         {shown.map((p) => {
@@ -196,7 +197,7 @@ export default function ShopPage() {
                 <Text style={styles.muted}>
                   {p.price !== null ? `${dt(p.price)}${p.unit ? ` / ${p.unit}` : ''} · ` : ''}
                   <Text style={{ color: available ? colors.primary : colors.danger, fontWeight: '600' }}>
-                    {available ? (isOwner ? `${p.quantity} en stock` : 'Disponible') : 'Épuisé'}
+                    {available ? (isOwner ? t('{n} en stock', { n: p.quantity }) : t('Disponible')) : t('Épuisé')}
                   </Text>
                 </Text>
               </View>
@@ -208,7 +209,7 @@ export default function ShopPage() {
                     <Round label="+" onPress={() => change(p, 1)} disabled={inCart >= p.quantity} />
                   </View>
                 ) : (
-                  <Button title="Ajouter" variant="secondary" onPress={() => change(p, 1)} style={{ paddingVertical: 8 }} />
+                  <Button title={t('Ajouter')} variant="secondary" onPress={() => change(p, 1)} style={{ paddingVertical: 8 }} />
                 )
               )}
             </Card>
@@ -217,7 +218,7 @@ export default function ShopPage() {
 
         {items.length > 1 && (
           <>
-            <Text style={styles.h2}>Annonces précédentes</Text>
+            <Text style={styles.h2}>{t('Annonces précédentes')}</Text>
             {items.slice(1).map((a) => (
               <Card key={a.id}>
                 <Text style={styles.body}>{a.body}</Text>
@@ -231,7 +232,7 @@ export default function ShopPage() {
       {cartCount > 0 && (
         <View style={{ position: 'absolute', left: 16, right: 16, bottom: 16 }}>
           <Button
-            title={`🛒 Commander ${cartCount} article(s)${cartTotal > 0 ? ` · ${dt(cartTotal)}` : ''}`}
+            title={t('🛒 Commander {n} article(s)', { n: cartCount }) + (cartTotal > 0 ? ` · ${dt(cartTotal)}` : '')}
             onPress={() => {
               setError(null);
               setCheckout(true);
@@ -246,7 +247,7 @@ export default function ShopPage() {
             style={{ maxHeight: '90%', backgroundColor: colors.bg, borderTopLeftRadius: 20, borderTopRightRadius: 20 }}
             contentContainerStyle={{ padding: 20 }}
           >
-            <Text style={[styles.h2, { fontSize: 19 }]}>Ma commande chez {shop.name}</Text>
+            <Text style={[styles.h2, { fontSize: 19 }]}>{t('Ma commande chez {name}', { name: shop.name })}</Text>
             {cartLines.map((l) => (
               <View key={l.product.id} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 4 }}>
                 <Text style={[styles.body, { flex: 1 }]}>
@@ -256,29 +257,29 @@ export default function ShopPage() {
               </View>
             ))}
             {cartTotal > 0 && (
-              <Text style={[styles.body, { fontWeight: '700', textAlign: 'right', marginTop: 6 }]}>Total : {dt(cartTotal)}</Text>
+              <Text style={[styles.body, { fontWeight: '700', textAlign: 'right', marginTop: 6 }]}>{t('Total : {total}', { total: dt(cartTotal) })}</Text>
             )}
 
-            <Text style={[styles.label, { marginTop: 14 }]}>Comment ?</Text>
+            <Text style={[styles.label, { marginTop: 14 }]}>{t('Comment ?')}</Text>
             <View style={{ flexDirection: 'row', marginBottom: 8 }}>
               {(['retrait', 'livraison'] as const).map((m) => (
                 <Pressable key={m} onPress={() => setMode(m)} style={[styles.chip, mode === m && styles.chipActive]}>
                   <Text style={{ color: mode === m ? '#fff' : colors.text, fontWeight: '600' }}>
-                    {m === 'retrait' ? '🏪 Je passe la récupérer' : '🛵 Livraison'}
+                    {m === 'retrait' ? t('🏪 Je passe la récupérer') : t('🛵 Livraison')}
                   </Text>
                 </Pressable>
               ))}
             </View>
             {mode === 'livraison' && (
-              <Input label="Adresse de livraison" value={address} onChangeText={setAddress} placeholder="Immeuble, étage, rue…" />
+              <Input label={t('Adresse de livraison')} value={address} onChangeText={setAddress} placeholder={t('Immeuble, étage, rue…')} />
             )}
-            <Input label="Note pour le commerçant (facultatif)" value={note} onChangeText={setNote} multiline placeholder="Ex. pain bien cuit, je passe vers 18h" />
+            <Input label={t('Note pour le commerçant (facultatif)')} value={note} onChangeText={setNote} multiline placeholder={t('Ex. pain bien cuit, je passe vers 18h')} />
             <Text style={[styles.muted, { marginBottom: 12 }]}>
-              Paiement à la remise. Le commerçant confirme la commande et vous êtes prévenu quand elle est prête.
+              {t('Paiement à la remise. Le commerçant confirme la commande et vous êtes prévenu quand elle est prête.')}
             </Text>
             {error && <Text style={{ color: colors.danger, marginBottom: 10 }}>{error}</Text>}
-            <Button title="Envoyer la commande" onPress={order} loading={busy} />
-            <Button title="Continuer mes achats" variant="ghost" onPress={() => setCheckout(false)} style={{ marginTop: 4 }} />
+            <Button title={t('Envoyer la commande')} onPress={order} loading={busy} />
+            <Button title={t('Continuer mes achats')} variant="ghost" onPress={() => setCheckout(false)} style={{ marginTop: 4 }} />
           </ScrollView>
         </View>
       </Modal>

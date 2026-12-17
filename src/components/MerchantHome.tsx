@@ -5,6 +5,7 @@ import { useSession } from '../lib/session';
 import { supabase } from '../lib/supabase';
 import type { Product } from '../lib/types';
 import { Button, Card, colors, Input, styles } from './ui';
+import { t } from '../lib/i18n';
 
 const QUICK = ['🥖 Le pain est arrivé !', '🥛 Le lait est arrivé', '🍅 Arrivage de légumes frais', '🕐 Fermeture exceptionnelle aujourd’hui'];
 
@@ -47,18 +48,18 @@ export function MerchantHome() {
     setBusy(true);
     const { error } = await supabase.from('announcements').insert({ shop_id: myShop.id, body: body.trim() });
     setBusy(false);
-    setMsg(error ? error.message : `Annonce envoyée à vos ${followers} abonné(s) ✅`);
+    setMsg(error ? error.message : t('Annonce envoyée à vos {n} abonné(s) ✅', { n: followers }));
     if (!error) setText('');
   }
 
   if (!myShop) {
     return (
       <View style={[styles.screen, { justifyContent: 'center' }]}>
-        <Text style={[styles.title, { textAlign: 'center' }]}>Bienvenue !</Text>
+        <Text style={[styles.title, { textAlign: 'center' }]}>{t('Bienvenue !')}</Text>
         <Text style={[styles.body, { textAlign: 'center', marginVertical: 16 }]}>
-          Créez votre boutique pour gérer votre stock, recevoir des commandes et prévenir vos clients.
+          {t('Créez votre boutique pour gérer votre stock, recevoir des commandes et prévenir vos clients.')}
         </Text>
-        <Button title="Créer ma boutique" onPress={() => router.push('/my-shop')} />
+        <Button title={t('Créer ma boutique')} onPress={() => router.push('/my-shop')} />
       </View>
     );
   }
@@ -72,48 +73,48 @@ export function MerchantHome() {
       <Text style={[styles.title, { marginBottom: 12 }]}>{myShop.name}</Text>
 
       <View style={{ flexDirection: 'row', gap: 8, marginBottom: 2 }}>
-        <Stat value={newOrders} label="Nouvelles commandes" highlight={newOrders > 0} onPress={() => router.push('/(tabs)/orders')} />
-        <Stat value={activeOrders} label="En préparation" onPress={() => router.push('/(tabs)/orders')} />
-        <Stat value={followers} label="Abonnés" />
+        <Stat value={newOrders} label={t('Nouvelles commandes')} highlight={newOrders > 0} onPress={() => router.push('/(tabs)/orders')} />
+        <Stat value={activeOrders} label={t('En préparation')} onPress={() => router.push('/(tabs)/orders')} />
+        <Stat value={followers} label={t('Abonnés')} />
       </View>
 
       <Card style={{ marginTop: 10 }}>
-        <Text style={styles.h2}>📣 Prévenir mes clients</Text>
-        <Text style={[styles.muted, { marginBottom: 10 }]}>Vos abonnés reçoivent une notification.</Text>
+        <Text style={styles.h2}>{t('📣 Prévenir mes clients')}</Text>
+        <Text style={[styles.muted, { marginBottom: 10 }]}>{t('Vos abonnés reçoivent une notification.')}</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
           {QUICK.map((q) => (
-            <Pressable key={q} onPress={() => publish(q)} style={styles.chip} disabled={busy}>
-              <Text style={{ color: colors.text }}>{q}</Text>
+            <Pressable key={q} onPress={() => publish(t(q))} style={styles.chip} disabled={busy}>
+              <Text style={{ color: colors.text }}>{t(q)}</Text>
             </Pressable>
           ))}
         </View>
-        <Input value={text} onChangeText={setText} placeholder="Ou écrivez votre annonce…" multiline />
-        <Button title="Envoyer l’annonce" onPress={() => publish(text)} loading={busy} disabled={!text.trim()} />
+        <Input value={text} onChangeText={setText} placeholder={t('Ou écrivez votre annonce…')} multiline />
+        <Button title={t('Envoyer l’annonce')} onPress={() => publish(text)} loading={busy} disabled={!text.trim()} />
         {msg && <Text style={{ color: colors.primary, marginTop: 10, fontWeight: '600' }}>{msg}</Text>}
       </Card>
 
       <Card>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Text style={styles.h2}>📦 Stock faible</Text>
+          <Text style={styles.h2}>{t('📦 Stock faible')}</Text>
           <Text style={{ color: colors.primary, fontWeight: '600' }} onPress={() => router.push('/(tabs)/stock')}>
-            Tout le stock ›
+            {t('Tout le stock ›')}
           </Text>
         </View>
         {lowStock.length === 0 ? (
-          <Text style={styles.muted}>Rien à signaler.</Text>
+          <Text style={styles.muted}>{t('Rien à signaler.')}</Text>
         ) : (
           lowStock.map((p) => (
             <View key={p.id} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 6 }}>
               <Text style={styles.body}>{p.name}</Text>
               <Text style={{ fontWeight: '700', color: p.quantity === 0 ? colors.danger : '#B45309' }}>
-                {p.quantity === 0 ? 'Épuisé' : `${p.quantity} restant(s)`}
+                {p.quantity === 0 ? t('Épuisé') : t('{n} restant(s)', { n: p.quantity })}
               </Text>
             </View>
           ))
         )}
       </Card>
 
-      <Button title="QR code et infos de la boutique" variant="secondary" onPress={() => router.push('/my-shop')} />
+      <Button title={t('QR code et infos de la boutique')} variant="secondary" onPress={() => router.push('/my-shop')} />
     </ScrollView>
   );
 }

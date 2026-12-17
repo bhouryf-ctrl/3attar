@@ -5,6 +5,7 @@ import { Button, colors, Empty, styles } from '../../components/ui';
 import { useSession } from '../../lib/session';
 import { supabase } from '../../lib/supabase';
 import type { Conversation, Message } from '../../lib/types';
+import { locale, t } from '../../lib/i18n';
 
 const QUICK_REPLIES = ['Oui, disponible ✅', 'Non, plus en stock ❌', 'J’ai un équivalent 👍', 'Arrivage demain 🚚'];
 
@@ -66,7 +67,7 @@ export default function Chat() {
     }
   }
 
-  const title = iAmShop ? conv?.profiles?.full_name || 'Client' : conv?.shops?.name || 'Discussion';
+  const title = iAmShop ? conv?.profiles?.full_name || t('Client') : conv?.shops?.name || t('Discussion');
 
   return (
     <KeyboardAvoidingView
@@ -82,7 +83,7 @@ export default function Chat() {
         contentContainerStyle={{ padding: 16, flexGrow: 1 }}
         onContentSizeChange={() => list.current?.scrollToEnd({ animated: false })}
         ListEmptyComponent={
-          <Empty text={iAmShop ? 'Pas encore de message.' : 'Posez votre question : « Avez-vous du lait demi-écrémé ? »'} />
+          <Empty text={iAmShop ? t('Pas encore de message.') : t('Posez votre question : « Avez-vous du lait demi-écrémé ? »')} />
         }
         renderItem={({ item }) => {
           const mine = item.sender_id === me;
@@ -102,7 +103,7 @@ export default function Chat() {
             >
               <Text style={{ color: mine ? '#fff' : colors.text, fontSize: 16 }}>{item.body}</Text>
               <Text style={{ color: mine ? '#D1FAE5' : colors.muted, fontSize: 11, marginTop: 2, alignSelf: 'flex-end' }}>
-                {new Date(item.created_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
+                {new Date(item.created_at).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })}
               </Text>
             </View>
           );
@@ -111,8 +112,8 @@ export default function Chat() {
       {iAmShop && (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 12 }}>
           {QUICK_REPLIES.map((r) => (
-            <Text key={r} onPress={() => send(r)} style={[styles.chip, { color: colors.text }]}>
-              {r}
+            <Text key={r} onPress={() => send(t(r))} style={[styles.chip, { color: colors.text }]}>
+              {t(r)}
             </Text>
           ))}
         </View>
@@ -121,12 +122,12 @@ export default function Chat() {
         <TextInput
           value={text}
           onChangeText={setText}
-          placeholder="Votre message…"
+          placeholder={t('Votre message…')}
           placeholderTextColor={colors.muted}
           style={[styles.input, { flex: 1 }]}
           multiline
         />
-        <Button title="Envoyer" onPress={() => send(text)} loading={sending} disabled={!text.trim()} />
+        <Button title={t('Envoyer')} onPress={() => send(text)} loading={sending} disabled={!text.trim()} />
       </View>
     </KeyboardAvoidingView>
   );

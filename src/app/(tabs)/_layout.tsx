@@ -3,6 +3,7 @@ import { Tabs } from 'expo-router/js-tabs';
 import { Text, type ColorValue } from 'react-native';
 import { colors, Loading } from '../../components/ui';
 import { useSession } from '../../lib/session';
+import { t } from '../../lib/i18n';
 
 const icon = (glyph: string) => ({ color }: { color: ColorValue }) => (
   <Text style={{ fontSize: 20, color }}>{glyph}</Text>
@@ -26,18 +27,18 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: merchant ? 'Ma boutique' : 'Fil du quartier',
-          tabBarLabel: 'Accueil',
+          title: merchant ? t('Ma boutique') : t('Fil du quartier'),
+          tabBarLabel: t('Accueil'),
           tabBarIcon: icon('🏠'),
         }}
       />
       {/* Client : tous les commerces */}
-      <Tabs.Screen name="shops" options={{ title: 'Commerces', tabBarIcon: icon('🏪'), href: merchant ? null : undefined }} />
+      <Tabs.Screen name="shops" options={{ title: t('Commerces'), tabBarIcon: icon('🏪'), href: merchant ? null : undefined }} />
       {/* Commerçant : son stock */}
-      <Tabs.Screen name="stock" options={{ title: 'Mon stock', tabBarLabel: 'Stock', tabBarIcon: icon('📦'), href: merchant ? undefined : null }} />
-      <Tabs.Screen name="orders" options={{ title: 'Commandes', tabBarIcon: icon('🛒') }} />
-      <Tabs.Screen name="messages" options={{ title: 'Messages', tabBarIcon: icon('💬') }} />
-      <Tabs.Screen name="profile" options={{ title: 'Profil', tabBarIcon: icon('👤') }} />
+      <Tabs.Screen name="stock" options={{ title: t('Mon stock'), tabBarLabel: t('Stock'), tabBarIcon: icon('📦'), href: merchant ? undefined : null }} />
+      <Tabs.Screen name="orders" options={{ title: t('Commandes'), tabBarIcon: icon('🛒') }} />
+      <Tabs.Screen name="messages" options={{ title: t('Messages'), tabBarIcon: icon('💬') }} />
+      <Tabs.Screen name="profile" options={{ title: t('Profil'), tabBarIcon: icon('👤') }} />
     </Tabs>
   );
 }

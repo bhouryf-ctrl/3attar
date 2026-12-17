@@ -6,6 +6,7 @@ import { timeAgo } from '../../lib/links';
 import { useSession } from '../../lib/session';
 import { supabase } from '../../lib/supabase';
 import type { Conversation } from '../../lib/types';
+import { t } from '../../lib/i18n';
 
 export default function Messages() {
   const { session, myShop } = useSession();
@@ -40,14 +41,14 @@ export default function Messages() {
         <Empty
           text={
             myShop
-              ? 'Les questions de vos clients apparaîtront ici.'
-              : 'Ouvrez la page d’un commerce et touchez « Poser une question » pour lui écrire.'
+              ? t('Les questions de vos clients apparaîtront ici.')
+              : t('Ouvrez la page d’un commerce et touchez « Poser une question » pour lui écrire.')
           }
         />
       }
       renderItem={({ item }) => {
         const iAmShop = item.shops?.owner_id === session?.user.id;
-        const title = iAmShop ? item.profiles?.full_name || 'Client' : item.shops?.name || 'Commerce';
+        const title = iAmShop ? item.profiles?.full_name || t('Client') : item.shops?.name || t('Commerce');
         return (
           <Pressable onPress={() => router.push(`/chat/${item.id}`)}>
             <Card>
@@ -55,7 +56,7 @@ export default function Messages() {
                 <Text style={[styles.body, { fontWeight: '700' }]}>{title}</Text>
                 <Text style={styles.muted}>{timeAgo(item.last_message_at)}</Text>
               </View>
-              <Text style={styles.muted}>{iAmShop ? 'Client de votre boutique' : 'Commerçant'}</Text>
+              <Text style={styles.muted}>{iAmShop ? t('Client de votre boutique') : t('Commerçant')}</Text>
             </Card>
           </Pressable>
         );

@@ -4,6 +4,7 @@ import { Text } from 'react-native';
 import { Button, Loading, Screen, styles } from '../../components/ui';
 import { useSession } from '../../lib/session';
 import { supabase } from '../../lib/supabase';
+import { t } from '../../lib/i18n';
 
 /**
  * Lien du QR code d'un commerce : abonne directement l'utilisateur connecté
@@ -19,7 +20,7 @@ export default function JoinShop() {
     (async () => {
       const { data: shop } = await supabase.from('shops').select('id').eq('id', id).maybeSingle();
       if (!shop) {
-        setError('Ce QR code ne correspond à aucun commerce.');
+        setError(t('Ce QR code ne correspond à aucun commerce.'));
         return;
       }
       const { error } = await supabase
@@ -36,7 +37,7 @@ export default function JoinShop() {
     return (
       <Screen>
         <Text style={styles.body}>{error}</Text>
-        <Button title="Retour à l’accueil" style={{ marginTop: 16 }} onPress={() => router.replace('/(tabs)')} />
+        <Button title={t('Retour à l’accueil')} style={{ marginTop: 16 }} onPress={() => router.replace('/(tabs)')} />
       </Screen>
     );
   return <Loading />;

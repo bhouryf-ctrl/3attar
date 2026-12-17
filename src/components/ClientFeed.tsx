@@ -7,6 +7,7 @@ import { showLocal } from '../lib/notifications';
 import { useSession } from '../lib/session';
 import { supabase } from '../lib/supabase';
 import type { Announcement } from '../lib/types';
+import { t } from '../lib/i18n';
 
 export function ClientFeed() {
   const { session } = useSession();
@@ -52,7 +53,7 @@ export function ClientFeed() {
         if (!shopIds.includes(a.shop_id)) return;
         const { data: shop } = await supabase.from('shops').select('id, name').eq('id', a.shop_id).maybeSingle();
         setItems((prev) => [{ ...a, shops: shop }, ...prev]);
-        showLocal(shop?.name ?? 'Nouvelle annonce', a.body);
+        showLocal(shop?.name ?? t('Nouvelle annonce'), a.body);
       })
       .subscribe();
     return () => {
@@ -69,8 +70,8 @@ export function ClientFeed() {
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={load} />}
       ListHeaderComponent={
         <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }}>
-          <Button title="📷 Scanner un QR" onPress={() => router.push('/scan')} style={{ flex: 1 }} />
-          <Button title="Trouver un commerce" variant="secondary" onPress={() => router.push('/(tabs)/shops')} style={{ flex: 1 }} />
+          <Button title={t('📷 Scanner un QR')} onPress={() => router.push('/scan')} style={{ flex: 1 }} />
+          <Button title={t('Trouver un commerce')} variant="secondary" onPress={() => router.push('/(tabs)/shops')} style={{ flex: 1 }} />
         </View>
       }
       ListEmptyComponent={
@@ -78,8 +79,8 @@ export function ClientFeed() {
           <Empty
             text={
               shopIds.length
-                ? 'Pas encore d’annonce de vos commerçants.'
-                : 'Abonnez-vous à vos commerçants (en scannant leur QR code ou depuis l’onglet Commerces) pour recevoir leurs annonces ici.'
+                ? t('Pas encore d’annonce de vos commerçants.')
+                : t('Abonnez-vous à vos commerçants (en scannant leur QR code ou depuis l’onglet Commerces) pour recevoir leurs annonces ici.')
             }
           />
         ) : undefined
@@ -88,7 +89,7 @@ export function ClientFeed() {
         <Pressable onPress={() => router.push(`/shop/${item.shop_id}`)}>
           <Card>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 }}>
-              <Text style={{ fontWeight: '700', color: colors.primary }}>{item.shops?.name ?? 'Commerce'}</Text>
+              <Text style={{ fontWeight: '700', color: colors.primary }}>{item.shops?.name ?? t('Commerce')}</Text>
               <Text style={styles.muted}>{timeAgo(item.created_at)}</Text>
             </View>
             <Text style={[styles.body, { fontSize: 16 }]}>{item.body}</Text>

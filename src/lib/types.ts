@@ -1,3 +1,5 @@
+import { t } from './i18n';
+
 export type Role = 'client' | 'commercant';
 
 export type Profile = {
@@ -52,7 +54,7 @@ export const CATEGORIES: { key: string; label: string }[] = [
   { key: 'autre', label: 'Autre' },
 ];
 
-export const categoryLabel = (key: string) => CATEGORIES.find((c) => c.key === key)?.label ?? key;
+export const categoryLabel = (key: string) => t(CATEGORIES.find((c) => c.key === key)?.label ?? key);
 
 export type Product = {
   id: string;
